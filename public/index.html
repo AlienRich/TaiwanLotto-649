@@ -427,6 +427,21 @@
       transform: translateY(-1px);
       box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
     }
+    .btn-copy-num {
+      background: rgba(0, 242, 254, 0.12);
+      border: 1px solid var(--cyan-accent);
+      color: var(--cyan-accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-copy-num:hover {
+      background: var(--cyan-accent);
+      color: #030814;
+    }
     .btn-export:disabled {
       filter: grayscale(0.8);
       cursor: not-allowed;
@@ -609,7 +624,10 @@
         <article class="pred-box" id="box-1">
           <div class="pred-header">
             <span class="pred-period">&#10148; 預測未來第 1 期 (第 <span id="pred-p1">115000109</span> 期)</span>
-            <span class="pred-meta" id="meta-1">數理狀態待運算...</span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <span class="pred-meta" id="meta-1">數理狀態待運算...</span>
+              <button class="btn-copy-num" id="btn-copy-1" type="button" onclick="copyDrawNumbers(1)" title="複製第 1 期號碼" style="display: none;">📋 複製號碼</button>
+            </div>
           </div>
           <div class="reels-row">
             <div class="slot-reel"><div class="slot-strip" id="reel-1-0"></div></div>
@@ -627,7 +645,10 @@
         <article class="pred-box" id="box-2">
           <div class="pred-header">
             <span class="pred-period">&#10148; 預測未來第 2 期 (第 <span id="pred-p2">115000110</span> 期)</span>
-            <span class="pred-meta" id="meta-2">數理狀態待運算...</span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <span class="pred-meta" id="meta-2">數理狀態待運算...</span>
+              <button class="btn-copy-num" id="btn-copy-2" type="button" onclick="copyDrawNumbers(2)" title="複製第 2 期號碼" style="display: none;">📋 複製號碼</button>
+            </div>
           </div>
           <div class="reels-row">
             <div class="slot-reel"><div class="slot-strip" id="reel-2-0"></div></div>
@@ -645,7 +666,10 @@
         <article class="pred-box" id="box-3">
           <div class="pred-header">
             <span class="pred-period">&#10148; 預測未來第 3 期 (第 <span id="pred-p3">115000111</span> 期)</span>
-            <span class="pred-meta" id="meta-3">數理狀態待運算...</span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <span class="pred-meta" id="meta-3">數理狀態待運算...</span>
+              <button class="btn-copy-num" id="btn-copy-3" type="button" onclick="copyDrawNumbers(3)" title="複製第 3 期號碼" style="display: none;">📋 複製號碼</button>
+            </div>
           </div>
           <div class="reels-row">
             <div class="slot-reel"><div class="slot-strip" id="reel-3-0"></div></div>
@@ -1253,6 +1277,24 @@ function populateReel(elemId) {
 }
 
 // ANIMATION DRIVER
+let LATEST_PREDICTIONS = [];
+
+function copyDrawNumbers(step) {
+  const p = LATEST_PREDICTIONS.find(x => x.step === step);
+  if (!p) return;
+  const text = `大樂透 第 ${p.period} 期預測號碼：${p.numbers.join(', ')} (特別號: ${p.special})`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById(`btn-copy-${step}`);
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = '✓ 已複製！';
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    }
+  }).catch(() => {
+    alert(`號碼為：${p.numbers.join(', ')} 特別號: ${p.special}`);
+  });
+}
+
 let isSpinning = false;
 
 function startSlotMachine() {
@@ -1267,6 +1309,7 @@ function startSlotMachine() {
   }
 
   const predictions = computePredictions(CURRENT_DATA, 3, CURRENT_MODE);
+  LATEST_PREDICTIONS = predictions;
   const DIGIT_HEIGHT = 72;
   const SCROLL_DISTANCE = 31 * DIGIT_HEIGHT;
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1328,6 +1371,10 @@ function startSlotMachine() {
     try { localStorage.setItem(PULL_HISTORY_KEY, JSON.stringify(USER_PULLS)); } catch (e) {}
     renderUserHistory();
 
+    for (let s = 1; s <= 3; s++) {
+      const b = document.getElementById(`btn-copy-${s}`);
+      if (b) b.style.display = 'inline-block';
+    }
     const announcer = document.getElementById('live-announcer');
     if (announcer) {
       announcer.textContent = `搖獎推導完成。模式為 ${CURRENT_MODE === 'dynamic' ? '物理擾動' : '完美數學解'}。未來第1期號碼為：${predictions[0].numbers.join(', ')}，特別號：${predictions[0].special}。`;
