@@ -787,13 +787,21 @@ function setMode(mode) {
     btnDyn.setAttribute('aria-checked', 'true');
     btnDet.classList.remove('active');
     btnDet.setAttribute('aria-checked', 'false');
-    desc.innerHTML = '<strong>當前模式：實徵物理微擾 (1.2%)</strong><br>依據 800 期真實開獎數據反推，歷史開獎存在 1.2% 之真實物理耗損率（氣流阻尼與球體質量公差）（氣流擾動與球體微小熱力學動量）。此模式每一次拉 BAR 都會在高潛力拓撲候選池中進行動態探勘，產生富有變化的動力學推導組合。';
+    desc.replaceChildren(
+      createEl('strong', '', '當前模式：實徵物理微擾 (1.2%)'),
+      document.createElement('br'),
+      document.createTextNode('依據 801 期真實開獎數據反推，球組因機械撞擊、油墨微損與空氣微渦流產生的純物理偏差率約為 1.2%（排除隨機噪聲後的淨物理擾動）。此模式每一次拉 BAR 都會在高後驗機率候選池中進行動態探勘，產生富有變化的動力學推導組合。')
+    );
   } else {
     btnDet.classList.add('active');
     btnDet.setAttribute('aria-checked', 'true');
     btnDyn.classList.remove('active');
     btnDyn.setAttribute('aria-checked', 'false');
-    desc.innerHTML = '<strong>當前模式：完美數學唯一解 (0% 擾動，嚴格確定性)</strong><br>假設開獎機構的物理摩擦、空氣流阻完全對稱且無耗損（物理耗損趨近於 0）。如同數學 1+1=2 的客觀公理，每次計算都會導出唯一的絕對最優理論數學解，每次搖出來的號碼完全相同。';
+    desc.replaceChildren(
+      createEl('strong', '', '當前模式：完美數學唯一解 (0% 擾動，嚴格確定性)'),
+      document.createElement('br'),
+      document.createTextNode('假設開獎機構的物理摩擦、空氣流阻完全對稱且無耗損（物理耗損趨近於 0）。如同數學 1+1=2 的客觀公理，每次計算都會導出唯一的絕對最優理論數學解，每次搖出來的號碼完全相同。')
+    );
   }
 }
 
