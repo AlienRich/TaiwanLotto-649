@@ -5,13 +5,7 @@ on:
     # 台灣大樂透每週二、每週五晚上開獎（約 20:30~20:45 開獎完畢）
     # UTC 13:00 等於台灣時間 (UTC+8) 21:00
     - cron: '0 13 * * 2,5'
-  workflow_dispatch: # 支援在 GitHub 網頁 Actions 分頁上手動一鍵測試執行
-  push:
-    branches:
-      - main
-    paths:
-      - 'scripts/sync_lotto.py'
-      - '.github/workflows/auto_sync.yml'
+  workflow_dispatch: # 支援在 GitHub 網頁 Actions 分頁上手動點擊 Run workflow 測試
 
 permissions:
   contents: write
@@ -22,8 +16,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          persist-credentials: true
 
       - name: Set up Python
         uses: setup-python@v5
@@ -36,13 +28,16 @@ jobs:
       - name: Fetch and merge latest lottery draws
         run: python scripts/sync_lotto.py
 
-      - name: Commit and push if updated
+      - name: Commit and push changes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add index.html public/index.html data/ public/data/
           if git diff --staged --quiet; then
             echo "No new draw updates found. Everything is up to date."
+            exit 0
           else
             git commit -m "chore(auto-sync): update Lotto 649 latest draws [skip ci]"
             git push origin main
