@@ -2,10 +2,16 @@ name: Auto Sync Lotto 649 Data
 
 on:
   schedule:
-    # 台灣大樂透每週二、每週五晚上開獎（約 20:30 開獎完畢）
+    # 台灣大樂透每週二、每週五晚上開獎（約 20:30~20:45 開獎完畢）
     # UTC 13:00 等於台灣時間 (UTC+8) 21:00
     - cron: '0 13 * * 2,5'
   workflow_dispatch: # 支援在 GitHub 網頁 Actions 分頁上手動一鍵測試執行
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/sync_lotto.py'
+      - '.github/workflows/auto_sync.yml'
 
 permissions:
   contents: write
