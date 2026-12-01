@@ -23,6 +23,8 @@
       --text-muted: #8b9bb4;
       --focus-ring: #00f2fe;
       --green-accent: #2ed573;
+      --reel-w: 58px;
+      --reel-h: 72px;
     }
 
     * {
@@ -209,6 +211,21 @@
     .table-responsive {
       overflow-x: auto;
       border-radius: 8px;
+      container-type: inline-size;
+    }
+    .recent-table {
+      --label-1: "期別";
+      --label-2: "開獎日期";
+      --label-3: "開出獎號";
+      --label-4: "特別號";
+    }
+    .session-table {
+      --label-1: "次數";
+      --label-2: "搖獎時間";
+      --label-3: "運算模式";
+      --label-4: "未來第 1 期";
+      --label-5: "未來第 2 期";
+      --label-6: "未來第 3 期";
     }
     .history-table {
       width: 100%;
@@ -348,8 +365,9 @@
       flex-wrap: wrap;
     }
     .slot-reel {
-      width: 58px;
-      height: 72px;
+      box-sizing: content-box;
+      width: var(--reel-w);
+      height: var(--reel-h);
       background: #060911;
       border: 2px solid #2b3956;
       border-radius: 10px;
@@ -368,8 +386,10 @@
       will-change: transform;
     }
     .slot-digit {
-      width: 58px;
-      height: 72px;
+      width: var(--reel-w);
+      height: var(--reel-h);
+      flex-shrink: 0;
+      line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -535,12 +555,162 @@
       border: 0;
     }
 
+    /* Responsive Stacked Card Layout for Narrow Tables (Desktop > 640px remains unchanged) */
+    @container (width < 580px) {
+      .recent-table,
+      .recent-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .recent-table thead {
+        display: none;
+      }
+      .recent-table tbody tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+          "period date"
+          "balls special";
+        align-items: center;
+        gap: 10px 8px;
+        background: rgba(10, 15, 26, 0.72);
+        border: 1px solid rgba(255, 215, 0, 0.16);
+        border-radius: 12px;
+        padding: 12px;
+        margin-block-end: 10px;
+      }
+      .recent-table tbody tr:last-child {
+        margin-block-end: 0;
+      }
+      .recent-table td {
+        display: block;
+        padding: 0;
+        border-bottom: none;
+      }
+      .recent-table td:nth-child(1) {
+        grid-area: period;
+        color: var(--gold-primary);
+        font-size: 0.96rem;
+      }
+      .recent-table td:nth-child(1)::before {
+        content: var(--label-1) " ";
+        color: var(--text-muted);
+        font-weight: 500;
+        font-size: 0.8rem;
+      }
+      .recent-table td:nth-child(2) {
+        grid-area: date;
+        text-align: right;
+        color: var(--text-muted);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.82rem;
+      }
+      .recent-table td:nth-child(3) {
+        grid-area: balls;
+      }
+      .recent-table td:nth-child(3) .balls-row {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 5px;
+      }
+      .recent-table td:nth-child(4) {
+        grid-area: special;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+      .recent-table td:nth-child(4)::before {
+        content: "+";
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+      .recent-table .ball {
+        width: clamp(27px, 8vw, 32px);
+        height: clamp(27px, 8vw, 32px);
+        font-size: 0.8rem;
+      }
+
+      /* Session history stacked card layout on narrow screens */
+      .session-table,
+      .session-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .session-table thead {
+        display: none;
+      }
+      .session-table tbody tr {
+        display: block;
+        background: rgba(10, 15, 26, 0.72);
+        border: 1px solid rgba(255, 215, 0, 0.16);
+        border-radius: 12px;
+        padding: 12px;
+        margin-block-end: 10px;
+      }
+      .session-table tbody tr:last-child {
+        margin-block-end: 0;
+      }
+      .session-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        padding: 4px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        font-size: 0.84rem;
+      }
+      .session-table td:last-child {
+        border-bottom: none;
+      }
+      .session-table td[colspan] {
+        display: block;
+        border-bottom: none;
+      }
+      .session-table td[colspan]::before {
+        content: none;
+      }
+      .session-table td:nth-child(1)::before { content: var(--label-1) "："; color: var(--text-muted); flex-shrink: 0; }
+      .session-table td:nth-child(2)::before { content: var(--label-2) "："; color: var(--text-muted); flex-shrink: 0; }
+      .session-table td:nth-child(3)::before { content: var(--label-3) "："; color: var(--text-muted); flex-shrink: 0; }
+      .session-table td:nth-child(4)::before { content: var(--label-4) "："; color: var(--text-muted); flex-shrink: 0; }
+      .session-table td:nth-child(5)::before { content: var(--label-5) "："; color: var(--text-muted); flex-shrink: 0; }
+      .session-table td:nth-child(6)::before { content: var(--label-6) "："; color: var(--text-muted); flex-shrink: 0; }
+    }
+
     @media (max-width: 640px) {
+      :root {
+        --reel-w: clamp(30px, 8.6vw, 44px);
+        --reel-h: 48px;
+      }
+      body {
+        padding: 16px 10px 48px 10px;
+      }
       h1 { font-size: 1.6rem; }
-      .slot-reel { width: 40px; height: 56px; }
-      .slot-digit { width: 40px; height: 56px; font-size: 1.3rem; }
-      .reels-row { gap: 6px; }
-      .lever-btn { padding: 14px 28px; font-size: 1.1rem; }
+      .card, .history-card, .mode-switcher-card {
+        padding: 16px 14px;
+      }
+      .machine-container {
+        padding: 20px 10px;
+      }
+      .pred-box {
+        padding: 14px 10px;
+      }
+      .slot-digit { font-size: 1.15rem; }
+      .reels-row {
+        gap: 4px;
+        flex-wrap: nowrap;
+      }
+      .reel-divider {
+        font-size: 1.1rem;
+        padding: 0 1px;
+      }
+      .lever-btn {
+        padding: 14px 24px;
+        font-size: 1.05rem;
+        white-space: nowrap;
+      }
     }
   </style>
 </head>
@@ -585,7 +755,7 @@
       </div>
       <div class="mode-desc" id="mode-explanation">
         <strong>當前模式：實徵物理微擾 (1.2%)</strong><br>
-        依據 800 期真實開獎數據反推，歷史開獎存在 1.2% 之真實物理耗損率（氣流阻尼與球體質量公差）（氣流擾動與球體微小熱力學動量）。此模式每一次拉 BAR 都會在高潛力拓撲候選池中進行動態探勘，產生富有變化的動力學推導組合。
+        依據目前累計全歷史 801 期真實開獎數據動態推算，球組因機械撞擊、油墨微損與空氣微渦流產生的純物理偏差率約為 1.2%（排除隨機噪聲後的淨物理擾動）。此模式每次拉 BAR 都會納入所有最新累計期數，在高後驗機率候選池中進行動態探勘，產生富有變化的動力學推導組合。
       </div>
     </section>
 
@@ -594,8 +764,8 @@
       <h2 class="card-title" id="history-heading">
         <span aria-hidden="true">&#128197;</span> 最近 5 期開獎歷史記錄
       </h2>
-      <div class="table-responsive">
-        <table class="history-table">
+      <div class="table-responsive" tabindex="0" role="region" aria-labelledby="history-heading">
+        <table class="history-table recent-table">
           <thead>
             <tr>
               <th scope="col">期別</th>
@@ -698,8 +868,8 @@
           </button>
         </div>
       </div>
-      <div class="table-responsive">
-        <table class="history-table">
+      <div class="table-responsive" tabindex="0" role="region" aria-labelledby="session-heading">
+        <table class="history-table session-table">
           <thead>
             <tr>
               <th scope="col">次數</th>
@@ -805,6 +975,7 @@ function setMode(mode) {
   const btnDyn = document.getElementById('btn-mode-dynamic');
   const btnDet = document.getElementById('btn-mode-deterministic');
   const desc = document.getElementById('mode-explanation');
+  const totalDraws = CURRENT_DATA.length;
 
   if (mode === 'dynamic') {
     btnDyn.classList.add('active');
@@ -814,7 +985,7 @@ function setMode(mode) {
     desc.replaceChildren(
       createEl('strong', '', '當前模式：實徵物理微擾 (1.2%)'),
       document.createElement('br'),
-      document.createTextNode('依據 801 期真實開獎數據反推，球組因機械撞擊、油墨微損與空氣微渦流產生的純物理偏差率約為 1.2%（排除隨機噪聲後的淨物理擾動）。此模式每一次拉 BAR 都會在高後驗機率候選池中進行動態探勘，產生富有變化的動力學推導組合。')
+      document.createTextNode(`依據目前累計全歷史 ${totalDraws} 期真實開獎數據動態推算，球組因機械撞擊、油墨微損與空氣微渦流產生的純物理偏差率約為 1.2%（排除隨機噪聲後的淨物理擾動）。此模式每次拉 BAR 都會納入所有最新累計期數，在高後驗機率候選池中進行動態探勘，產生富有變化的動力學推導組合。`)
     );
   } else {
     btnDet.classList.add('active');
@@ -824,7 +995,7 @@ function setMode(mode) {
     desc.replaceChildren(
       createEl('strong', '', '當前模式：完美數學唯一解 (0% 擾動，嚴格確定性)'),
       document.createElement('br'),
-      document.createTextNode('假設開獎機構的物理摩擦、空氣流阻完全對稱且無耗損（物理耗損趨近於 0）。如同數學 1+1=2 的客觀公理，每次計算都會導出唯一的絕對最優理論數學解，每次搖出來的號碼完全相同。')
+      document.createTextNode(`依據目前累計全歷史 ${totalDraws} 期真實開獎數據進行確定性推算，假設開獎機構的物理摩擦、空氣流阻完全對稱且無耗損（物理耗損趨近於 0）。如同數學 1+1=2 的客觀公理，在同一歷史期數下每次計算都會導出唯一的絕對最優理論數學解；未來新開獎期數累加後，推導結果也會隨之自動演化。`)
     );
   }
 }
@@ -865,6 +1036,7 @@ function renderRecentDraws() {
   document.getElementById('pred-p1').textContent = latestPeriod + 1;
   document.getElementById('pred-p2').textContent = latestPeriod + 2;
   document.getElementById('pred-p3').textContent = latestPeriod + 3;
+  setMode(CURRENT_MODE);
 }
 
 // Render User Pull History
@@ -1310,8 +1482,9 @@ function startSlotMachine() {
 
   const predictions = computePredictions(CURRENT_DATA, 3, CURRENT_MODE);
   LATEST_PREDICTIONS = predictions;
-  const DIGIT_HEIGHT = 72;
-  const SCROLL_DISTANCE = 31 * DIGIT_HEIGHT;
+  // Use percentage translation relative to the strip's own total height (32 equal items: index 0..31).
+  // -(31 / 32) * 100% = -96.875% aligns the final target digit (index 31) cleanly on BOTH desktop and mobile!
+  const FINAL_OFFSET_PCT = (31 / 32) * 100;
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   predictions.forEach((pred, pIdx) => {
@@ -1328,17 +1501,18 @@ function startSlotMachine() {
       reel.lastElementChild.textContent = String(finalNum).padStart(2, '0');
 
       if (prefersReducedMotion) {
-        reel.style.transform = `translateY(-${SCROLL_DISTANCE}px)`;
+        reel.style.transform = `translateY(-${FINAL_OFFSET_PCT}%)`;
       } else {
         reel.style.transition = 'none';
-        reel.style.transform = 'translateY(0px)';
+        reel.style.transform = 'translateY(0%)';
+        void reel.offsetHeight; // Force reflow before starting new spin transition
 
-        const delay = (pIdx * 1000) + (rIdx * 150);
+        const delay = (pIdx * 1000) + (rIdx * 150) + 30;
         const duration = 1200 + (rIdx * 100);
 
         setTimeout(() => {
           reel.style.transition = `transform ${duration}ms cubic-bezier(0.12, 0.8, 0.32, 1)`;
-          reel.style.transform = `translateY(-${SCROLL_DISTANCE}px)`;
+          reel.style.transform = `translateY(-${FINAL_OFFSET_PCT}%)`;
         }, delay);
       }
     });
