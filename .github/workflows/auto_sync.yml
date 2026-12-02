@@ -2,13 +2,15 @@ name: Auto Sync Lotto 649 Data
 
 on:
   schedule:
-    # 台灣大樂透每週二、每週五晚上開獎（約 20:30~20:45 開獎完畢）
-    # UTC 13:00 等於台灣時間 (UTC+8) 21:00
-    - cron: '0 13 * * 2,5'
-  workflow_dispatch: # 支援在 GitHub 網頁 Actions 分頁上手動點擊 Run workflow 測試
+    # 台灣大樂透每週二、每週五 20:30 開獎
+    # UTC 13:30 = 台灣時間 21:30；UTC 15:00 = 台灣時間 23:00（延遲開獎備援）
+    - cron: '30 13 * * 2,5'
+    - cron: '0 15 * * 2,5'
+  workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
   sync:
@@ -18,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: setup-python@v5
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
@@ -29,16 +31,23 @@ jobs:
         run: python scripts/sync_lotto.py
 
       - name: Commit and push changes
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        id: commit_push
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add index.html public/index.html data/ public/data/
           if git diff --staged --quiet; then
             echo "No new draw updates found. Everything is up to date."
-            exit 0
+            echo "updated=false" >> "$GITHUB_OUTPUT"
           else
-            git commit -m "chore(auto-sync): update Lotto 649 latest draws [skip ci]"
+            git commit -m "chore(auto-sync): update Lotto 649 latest draws"
             git push origin main
+            echo "updated=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Request GitHub Pages rebuild if updated
+        if: steps.commit_push.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "/repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages API trigger skipped (frontend auto-syncs raw JSON directly)."
