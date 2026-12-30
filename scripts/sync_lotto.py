@@ -63,6 +63,7 @@ def fetch_month(year, month):
     url = f"https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Lotto649Result?period&month={month_str}&pageSize=50"
     try:
         r = requests.get(url, headers=HEADERS, timeout=15)
+        print(f"Fetch {month_str}: HTTP {r.status_code}")
         if r.status_code == 200:
             res = r.json().get('content', {}).get('lotto649Res', [])
             return res
